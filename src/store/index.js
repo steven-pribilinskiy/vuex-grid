@@ -6,9 +6,9 @@ import gridModule from './modules/grid.module';
 Vue.use(Vuex);
 
 export default new Vuex.Store({
-  strict: process ? process.env.NODE_ENV !== 'production' : true,
+    strict: process ? process.env.NODE_ENV !== 'production' : true,
 
-  modules: {
-    grid: gridModule,
-  },
+    modules: {
+        grid: gridModule,
+    },
 });

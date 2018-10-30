@@ -13,22 +13,29 @@ import { CellData } from '@/models/CellData.class';
  * @return {CellData[]}
  */
 export default async function fetchGridData(cellsQuery) {
-  // Delayed server response
-  await new Promise(resolve => setTimeout(resolve, 500));
 
-  return {
-    data: cellsQuery.map(
-      cellQuery =>
-        new CellData({
-          row: cellQuery.row,
-          col: cellQuery.col,
+    // Delayed server response
+    await new Promise(resolve => setTimeout(resolve, 500));
 
-          // Assign some fake data
-          isChecked: !!Math.round(Math.random()),
-          quantity: Math.round(Math.random() * 10000),
+    const gridData = {};
 
-          isLoaded: true,
-        }),
-    ),
-  };
+    cellsQuery.forEach(cellQuery => {
+
+        const cell = new CellData({
+            row: cellQuery.row,
+            col: cellQuery.col,
+
+            // Assign some fake data
+            isChecked: !!Math.round(Math.random()),
+            quantity: Math.round(Math.random() * 10000),
+
+            isLoaded: true,
+        });
+
+        gridData[cell.id] = cell;
+    });
+
+    return {
+        data: gridData,
+    };
 }

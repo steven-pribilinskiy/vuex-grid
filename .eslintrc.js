@@ -45,6 +45,24 @@ module.exports = {
       optionalDependencies: ['test/unit/index.js']
     }],
     // allow debugger during development
-    'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off'
+    'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
+
+    // don't require parens in arrow function for a single argument
+    'arrow-parens': 0,
+
+    // allow empty lines in blocks
+    'padded-blocks': 0,
+
+    'indent': 0,
+
+    'no-plusplus': 0,
+
+    'comma-dangle': 0,
+
+    'no-mixed-operators': 0,
+
+    'no-new': 0,
+
+    'import/prefer-default-export': 0,
   }
 }
