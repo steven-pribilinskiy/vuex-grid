@@ -25,7 +25,7 @@
 </template>
 
 <script>
-    import {CELL_WIDTH, CELL_HEIGHT, RULER_ROWS_CELL_WIDTH, RULER_COLS_CELL_HEIGHT} from '@/constants';
+    import { CELL_WIDTH, CELL_HEIGHT, RULER_ROWS_CELL_WIDTH, RULER_COLS_CELL_HEIGHT } from '@/constants';
 
     import GridDataCell from './GridDataCell';
 

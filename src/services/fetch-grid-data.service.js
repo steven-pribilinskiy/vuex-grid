@@ -1,3 +1,4 @@
+import { appState } from '@/app-state';
 import { CellData } from '@/models/CellData.class';
 
 /**
@@ -15,7 +16,7 @@ import { CellData } from '@/models/CellData.class';
 export default async function fetchGridData(cellsQuery) {
 
     // Delayed server response
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise(resolve => setTimeout(resolve, appState.responseDelay));
 
     const gridData = {};
 

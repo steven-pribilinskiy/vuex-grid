@@ -3,10 +3,8 @@
         class="grid-container"
         :style="gridContainerStyle"
     >
-        <div class="edge-cell"></div>
-
         <div class="ruler-cols-wrap">
-            <div :style="{width: rulerColsWidth}"></div>
+            <div :style="{width: gridWidth}"></div>
             <GridData
                 :style="rulerColsOffsetStyle"
                 :cells="rulerColCells"
@@ -15,7 +13,7 @@
         </div>
 
         <div class="ruler-rows-wrap">
-            <div :style="{height: rulerRowsHeight}"></div>
+            <div :style="{height: gridHeight}"></div>
             <GridData
                 :style="rulerRowsOffsetStyle"
                 :cells="rulerRowCells"
@@ -26,19 +24,34 @@
 
         <div
             class="grid-wrap"
+            ref="grid"
         >
+            <div :style="{width: gridWidth, height: gridHeight}"></div>
             <GridData
                 :style="gridOffsetStyle"
                 :cells="cells"
             />
-            <div
-                class="grid-scroll"
-                @scroll="onScroll"
-                ref="gridScroll"
-            >
-                <div :style="gridSizeStyle"></div>
-            </div>
         </div>
+
+        <div
+            class="grid-scroll-vertical"
+            @scroll="onScroll"
+            ref="gridScrollVertical"
+        >
+            <div :style="{height: gridHeight, width: '1px'}"></div>
+        </div>
+        <div
+            class="grid-scroll-horizontal"
+            @scroll="onScroll"
+            ref="gridScrollHorizontal"
+        >
+            <div :style="{width: gridWidth, height: '1px'}"></div>
+        </div>
+
+        <div class="edge-cell edge-cell-tl"></div>
+        <div class="edge-cell edge-cell-tr"></div>
+        <div class="edge-cell edge-cell-br"></div>
+        <div class="edge-cell edge-cell-bl"></div>
 
     </div>
 </template>
@@ -68,15 +81,11 @@
             return {
                 cellHeight: CELL_HEIGHT,
                 gridContainerStyle: {
-                    gridTemplateColumns: `${RULER_ROWS_CELL_WIDTH}px 1fr`,
-                    gridTemplateRows: `${RULER_COLS_CELL_HEIGHT}px 1fr`,
+                    gridTemplateColumns: `${RULER_ROWS_CELL_WIDTH}px 1fr 16px`,
+                    gridTemplateRows: `${RULER_COLS_CELL_HEIGHT}px 1fr 16px`,
                 },
-                rulerColsWidth: `${CELL_WIDTH * GRID_MAX_COLUMNS}px`,
-                rulerRowsHeight: `${CELL_HEIGHT * GRID_MAX_ROWS}px`,
-                gridSizeStyle: {
-                    width: `${CELL_WIDTH * GRID_MAX_COLUMNS}px`,
-                    height: `${CELL_HEIGHT * GRID_MAX_ROWS}px`,
-                },
+                gridWidth: `${CELL_WIDTH * GRID_MAX_COLUMNS}px`,
+                gridHeight: `${CELL_HEIGHT * GRID_MAX_ROWS}px`,
 
                 scrollTop: 0,
                 scrollLeft: 0,
@@ -214,16 +223,16 @@
             },
 
             onScroll() {
-                if (!this.$refs.gridScroll) return; // HMR issue
-                this.scrollTop = this.$refs.gridScroll.scrollTop;
-                this.scrollLeft = this.$refs.gridScroll.scrollLeft;
+                // if (!this.$refs.gridScroll) return; // HMR issue
+                this.scrollTop = this.$refs.gridScrollVertical.scrollTop;
+                this.scrollLeft = this.$refs.gridScrollHorizontal.scrollLeft;
                 this.updateViewportData();
             },
 
             onWindowResize() {
-                if (!this.$refs.gridScroll) return; // HMR issue
-                this.visibleWidth = this.$refs.gridScroll.clientWidth;
-                this.visibleHeight = this.$refs.gridScroll.clientHeight;
+                // if (!this.$refs.gridScroll) return; // HMR issue
+                this.visibleWidth = this.$refs.grid.clientWidth;
+                this.visibleHeight = this.$refs.grid.clientHeight;
                 this.updateViewportData();
             }
         },
@@ -247,15 +256,32 @@
     .grid-container {
         display: grid;
         overflow: hidden;
-        grid-template-areas:
-            'edge        ruler-cols'
-            'ruler-rows  grid      '
-        ;
+
+        grid-template-areas: // @formatter:off
+            'edge-tl     ruler-cols  edge-tr   '
+            'ruler-rows  grid        scroller-y'
+            'edge-bl     scroller-x  edge-br   '
+        ; // @formatter:on
     }
 
     .edge-cell {
-        grid-area: edge;
         background: #ddd;
+    }
+
+    .edge-cell-tl {
+        grid-area: edge-tl;
+    }
+
+    .edge-cell-tr {
+        grid-area: edge-tr;
+    }
+
+    .edge-cell-br {
+        grid-area: edge-br;
+    }
+
+    .edge-cell-bl {
+        grid-area: edge-bl;
     }
 
     .ruler-rows-wrap,
@@ -277,12 +303,12 @@
     }
 
     .grid-wrap {
-        grid-area: grid;
         position: relative;
         overflow: hidden;
     }
 
     .grid {
+        grid-area: grid;
         position: absolute;
         left: 0;
         top: 0;
@@ -294,12 +320,13 @@
         }
     }
 
-    .grid-scroll {
-        position: absolute;
-        left: 0;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        overflow: auto;
+    .grid-scroll-vertical {
+        grid-area: scroller-y;
+        overflow-y: auto;
+    }
+
+    .grid-scroll-horizontal {
+        grid-area: scroller-x;
+        overflow-x: auto;
     }
 </style>
