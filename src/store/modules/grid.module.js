@@ -1,59 +1,74 @@
 import { CellData } from '@/models/CellData.class';
 import fetchData from '@/services/fetch-grid-data.service';
 
+const gridDataCache = {};
+
 export default {
-  state: {
-    /** @type {Cell[]} */
-    gridData: {},
-  },
 
-  getters: {
-    getCellData: state => cellId => {
-      return state.gridData[cellId];
+    state: {
+        /** @type {Object.<string, CellData>} */
+        gridData: {},
     },
-  },
 
-  mutations: {
-    /**
-     * @param {Cell[]} cell
-     */
-    setGridData: (state, cells) => {
-      const gridDataToApply = {};
-
-      // Convert array to object
-      cells.forEach(cell => (gridDataToApply[cell.id] = cell));
-
-      state.gridData = {
-        ...state.gridData,
-        ...gridDataToApply,
-      };
+    getters: {
+        getCellData: state => cellId => state.gridData[cellId],
     },
-  },
 
-  actions: {
-    /**
-     * @param {Object} state
-     * @param {CellDataQueryParams[]} query
-     */
-    async fetchGridData({ state, getters, commit }, query) {
-      const queryFetch = [];
-      const emptyData = [];
+    mutations: {
+        /**
+         * @param {Object} state
+         * @param {Object.<string, CellData>} gridData
+         */
+        setGridData: (state, gridData) => {
 
-      // Return data that is already fetched and fill the rest with placeholders
-      query.forEach(({ row, col }) => {
-        const existingData = state.gridData[`row${row} col${col}`];
+            state.gridData = gridData;
+        },
 
-        if (!existingData) {
-          emptyData.push(new CellData({ row, col }));
-          queryFetch.push({ row, col });
-        }
-      });
+        /**
+         * @param {Object} state
+         * @param {Object.<string, CellData>} gridData
+         */
+        applyGridData: (state, gridData) => {
 
-      commit('setGridData', emptyData);
+            Object.assign(gridDataCache, gridData);
 
-      const { data: fetchedData } = await fetchData(queryFetch);
-
-      commit('setGridData', fetchedData);
+            state.gridData = {
+                ...state.gridData,
+                ...gridData,
+            };
+        },
     },
-  },
+
+
+    actions: {
+        /**
+         * @param {Object} state
+         * @param {CellDataQueryParams[]} query
+         */
+        async fetchGridData({ commit }, query) {
+
+            const queryForFetch = [];
+            const gridData = {};
+
+            // Return data that is already fetched and fill the rest with placeholders
+            query.forEach(({ row, col }) => {
+
+                const cellId = `row${row} col${col}`;
+                const existingData = gridDataCache[cellId];
+
+                if (existingData) {
+                    gridData[cellId] = existingData;
+                } else {
+                    gridData[cellId] = new CellData({ row, col });
+                    queryForFetch.push({ row, col });
+                }
+            });
+
+            commit('setGridData', gridData);
+
+            const { data: fetchedData } = await fetchData(queryForFetch);
+
+            commit('applyGridData', fetchedData);
+        },
+    },
 };
