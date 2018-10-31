@@ -78,8 +78,11 @@ export default {
 
             modifiedCellIds.forEach(cellId => {
 
-                state.gridData[cellId].isModified = false;
-                gridDataCache.isModified = false;
+                gridDataCache[cellId].isModified = false;
+
+                if (state.gridData[cellId]) {
+                    state.gridData[cellId].isModified = false;
+                }
             });
 
             Object.assign(gridDataCacheSaved, gridDataCache);
