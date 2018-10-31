@@ -68,6 +68,23 @@ export default {
                 ...gridData,
             };
         },
+
+        /**
+         * Reset modified data state
+         *
+         * @param {Object} state
+         */
+        resetModifiedState: state => {
+
+            modifiedCellIds.forEach(cellId => {
+
+                state.gridData[cellId].isModified = false;
+                gridDataCache.isModified = false;
+            });
+
+            Object.assign(gridDataCacheSaved, gridDataCache);
+            state.hasModifiedCells = false;
+        }
     },
 
 
@@ -102,21 +119,15 @@ export default {
             commit('applyGridData', fetchedData);
         },
 
-        async saveGridData({ state }) {
+        async saveGridData({ commit }) {
 
             console.log('Modified cells:');
 
             modifiedCellIds.forEach(cellId => {
-
                 console.log(gridDataCache[cellId]);
-
-                // Reset modified data state
-                state.gridData[cellId].isModified = false;
-                gridDataCache.isModified = false;
             });
 
-            Object.assign(gridDataCacheSaved, gridDataCache);
-            state.hasModifiedCells = false;
+            commit('resetModifiedState');
         },
     },
 };

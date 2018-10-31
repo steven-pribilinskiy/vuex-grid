@@ -3,6 +3,7 @@
     <button
         v-show="hasModifiedCells"
         class="btn btn-primary"
+        @click="save"
     >
         Save
     </button>
@@ -19,6 +20,13 @@
                 return this.$store.state.grid.hasModifiedCells;
             },
         },
+
+        methods: {
+
+            save() {
+                this.$store.dispatch('saveGridData');
+            },
+        }
     };
 
 </script>
