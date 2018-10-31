@@ -1,0 +1,19 @@
+.btn {
+    background: transparent;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 5px 10px;
+
+    &:hover {
+        border-color: #aaa
+    }
+}
+
+.btn-primary {
+    background: yellowgreen;
+    color: white;
+
+    &:hover {
+        background: darken(yellowgreen, 10%);
+    }
+}

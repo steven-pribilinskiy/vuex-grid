@@ -1,6 +1,9 @@
 <template>
 
-    <button v-if="hasModifiedCells">
+    <button
+        v-show="hasModifiedCells"
+        class="btn btn-primary"
+    >
         Save
     </button>
 
@@ -13,9 +16,17 @@
         computed: {
 
             hasModifiedCells() {
-                return this.$store.state.hasModifiedCells;
+                return this.$store.state.grid.hasModifiedCells;
             },
         },
     };
 
 </script>
+
+<style scoped>
+
+    button {
+        transition: 0.2s;
+    }
+
+</style>

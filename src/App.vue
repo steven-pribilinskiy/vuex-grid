@@ -7,11 +7,9 @@
                 Cloudbeds Grid
             </h2>
 
-            <div class="d-flex flex-column">
-                <div class="ml-auto">
-                    <ThrottlingInput />
-                </div>
-                <div class="mt-auto">
+            <div class="d-flex flex-column ml-auto">
+                <ThrottlingInput />
+                <div class="ml-auto mt-auto mb-1">
                     <SaveButton />
                 </div>
             </div>
