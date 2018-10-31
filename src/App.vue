@@ -7,16 +7,13 @@
                 Cloudbeds Grid
             </h2>
 
-            <div class="ml-auto">
-                <span>Throttling: </span>
-                <input
-                    type="number"
-                    v-model="appState.responseDelay"
-                    style="width: 5em;"
-                    step="100"
-                    min="0"
-                >
-                ms
+            <div class="d-flex flex-column">
+                <div class="ml-auto">
+                    <ThrottlingInput />
+                </div>
+                <div class="mt-auto">
+                    <SaveButton />
+                </div>
             </div>
 
         </div>
@@ -27,21 +24,18 @@
 </template>
 
 <script>
-    import { appState } from '@/app-state';
-
+    import SaveButton from './components/SaveButton';
     import Sheet from './components/Sheet';
+    import ThrottlingInput from './components/ThrottlingInput';
 
     export default {
 
         components: {
+            SaveButton,
             Sheet,
+            ThrottlingInput,
         },
 
-        data() {
-            return {
-                appState,
-            };
-        },
     };
 </script>
 

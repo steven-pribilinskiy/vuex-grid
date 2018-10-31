@@ -1,16 +1,18 @@
 <template>
     <div class="d-flex cell">
         <div
-            v-if="cell.isLoaded"
+            v-show="cell.isLoaded"
             class="form-group d-flex align-items-center w-100"
             :class="{
-        disabled: cell.isChecked,
-        loading: !cell.isLoaded,
-      }"
+                disabled: cell.isChecked,
+                loading: !cell.isLoaded,
+                modified: cell.isModified
+            }"
         >
             <input
                 type="checkbox"
                 :checked="cell.isChecked"
+                @change="updateChecked"
             >
             <input
                 class="border-0 flex-grow-1 w-0 quantity"
@@ -18,13 +20,19 @@
                 :disabled="cell.isChecked"
                 :value="cell.quantity"
                 step="1"
+                @input="updateQuantity"
             >
         </div>
     </div>
 </template>
 
 <script>
+    import { mapGetters, mapMutations } from 'vuex';
+
+    import { transformCellToId } from '@/services/cell-id.transformer';
+
     export default {
+
         props: {
             col: {
                 type: Number,
@@ -35,13 +43,41 @@
         },
 
         computed: {
-            /**
-             * @returns {CellData}
-             */
+
+            ...mapGetters([
+                'getCellData',
+            ]),
+
+            cellId() {
+                return transformCellToId(this.row, this.col);
+            },
+
+            /** @returns {CellData} */
             cell() {
-                return this.$store.getters.getCellData(`row${this.row} col${this.col}`) || {};
-            }
-        }
+                return this.getCellData(this.cellId) || {};
+            },
+        },
+
+        methods: {
+
+            ...mapMutations([
+                'applyCellData',
+            ]),
+
+            updateChecked(event) {
+                this.applyCellData({
+                    cellId: this.cellId,
+                    cellData: { isChecked: event.target.checked },
+                });
+            },
+
+            updateQuantity(event) {
+                this.applyCellData({
+                    cellId: this.cellId,
+                    cellData: { quantity: event.target.value },
+                });
+            },
+        },
     };
 </script>
 
@@ -55,6 +91,7 @@
 
         &.loading {
             opacity: 0;
+            transition: 0s;
         }
     }
 

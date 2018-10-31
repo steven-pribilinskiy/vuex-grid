@@ -1,17 +1,23 @@
+import _ from 'lodash';
+
 import { CellData } from '@/models/CellData.class';
 import fetchData from '@/services/fetch-grid-data.service';
 
 const gridDataCache = {};
+const gridDataCacheSaved = {};
+const modifiedCellIds = new Set();
 
 export default {
+
+    getters: {
+        getCellData: state => cellId => state.gridData[cellId],
+    },
 
     state: {
         /** @type {Object.<string, CellData>} */
         gridData: {},
-    },
 
-    getters: {
-        getCellData: state => cellId => state.gridData[cellId],
+        hasModifiedCells: false,
     },
 
     mutations: {
@@ -24,13 +30,38 @@ export default {
             state.gridData = gridData;
         },
 
+        setResponseDelay: (state, value) => state.responseDelay = value,
+
+        /**
+         * @param {Object} state
+         * @param {Object} cellId
+         * @param {Object} cellData
+         */
+        applyCellData: (state, { cellId, cellData }) => {
+
+            gridDataCache[cellId] = { ...gridDataCache[cellId], ...cellData };
+            state.gridData[cellId] = { ...state.gridData[cellId], ...cellData };
+
+            // Detect whether cell's data is modified
+            const isModified = !_.isEqual(gridDataCache[cellId], gridDataCacheSaved[cellId]);
+
+            state.gridData[cellId].isModified = isModified;
+
+            modifiedCellIds[isModified ? 'add' : 'delete'](cellId);
+
+            state.hasModifiedCells = !!modifiedCellIds.size;
+        },
+
         /**
          * @param {Object} state
          * @param {Object.<string, CellData>} gridData
          */
         applyGridData: (state, gridData) => {
 
-            Object.assign(gridDataCache, gridData);
+            const gridDataForCache = JSON.parse(JSON.stringify(gridData));
+
+            Object.assign(gridDataCache, gridDataForCache);
+            Object.assign(gridDataCacheSaved, gridDataForCache);
 
             state.gridData = {
                 ...state.gridData,
@@ -69,6 +100,23 @@ export default {
             const { data: fetchedData } = await fetchData(queryForFetch);
 
             commit('applyGridData', fetchedData);
+        },
+
+        async saveGridData({ state }) {
+
+            console.log('Modified cells:');
+
+            modifiedCellIds.forEach(cellId => {
+
+                console.log(gridDataCache[cellId]);
+
+                // Reset modified data state
+                state.gridData[cellId].isModified = false;
+                gridDataCache.isModified = false;
+            });
+
+            Object.assign(gridDataCacheSaved, gridDataCache);
+            state.hasModifiedCells = false;
         },
     },
 };

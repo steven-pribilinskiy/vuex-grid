@@ -19,5 +19,6 @@ export class CellData {
         this.isChecked = isChecked;
         this.quantity = quantity;
         this.isLoaded = isLoaded;
+        this.isModified = false;
     }
 }
