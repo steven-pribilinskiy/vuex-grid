@@ -6,7 +6,7 @@
             <h2 class="heading mb-1">
                 Cloudbeds Grid
                 <button class="btn requirements-btn" @click="showRequirements = true">Requirements</button>
-                <span class="datestamp">October 2018 ({{ yearsAgo }} years ago)</span>
+                <span class="datestamp">October 2018 <i>({{ timeAgo }})</i></span>
             </h2>
 
             <div class="d-flex flex-column ml-auto">
@@ -47,8 +47,19 @@
         },
 
         computed: {
-            yearsAgo() {
-                return new Date().getFullYear() - 2018;
+            timeAgo() {
+                const now = new Date();
+                const created = new Date(2018, 9); // October 2018
+                let years = now.getFullYear() - created.getFullYear();
+                let months = now.getMonth() - created.getMonth();
+                if (months < 0) {
+                    years--;
+                    months += 12;
+                }
+                const parts = [];
+                if (years) parts.push(`${years} year${years !== 1 ? 's' : ''}`);
+                if (months) parts.push(`${months} month${months !== 1 ? 's' : ''}`);
+                return parts.join(', ') + ' ago';
             },
         },
     };
@@ -64,7 +75,7 @@
     }
 
     .datestamp {
-        font-size: 0.4em;
+        font-size: 0.55em;
         font-weight: normal;
         color: #999;
         vertical-align: middle;
@@ -72,7 +83,7 @@
     }
 
     .requirements-btn {
-        font-size: 0.5em;
+        font-size: 0.6em;
         vertical-align: middle;
         margin-left: 12px;
         cursor: pointer;
